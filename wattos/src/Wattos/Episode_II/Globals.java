@@ -313,7 +313,7 @@ public class Globals {
         // m.put("servlet_pdb_coordinate_dir", getValueString("apache_data_url") + "/pdb");
         // m.put("servlet_pdb_restraint_dir", getValueString("apache_data_url") + "/pdbmr");
 
-        m.put("servlet_webmaster", "webmaster@bmrb.wisc.edu");
+        m.put("servlet_webmaster", "help@bmrb.io");
         m.put("dbmatch", "http://www.bmrb.wisc.edu/cgi-bin/dbmatch.cgi?db=pdb&auto=yes&id=");
         m.put("bmrb_url", "http://www.bmrb.wisc.edu/cgi-bin/explore.cgi?bmrbId=");
 //        m.put("recoord_url", "http://www.ebi.ac.uk/pdbe/docs/NMR/recoord/main.html");
@@ -354,6 +354,14 @@ public class Globals {
                                 + "<meta name=\"ROBOTS\" content=\"NOFOLLOW\">\n"
                                 + "<meta name=\"Author\" content=\"Jurgen F. Doreleijers\">\n"
                                 + "<title>NMR Restraints Grid</title>\n"
+                                // Same GA4 property as bmrb.io (see htdocs includes/header0.shtml).
+                                + "<script async src=\"https://www.googletagmanager.com/gtag/js?id=G-E2ZLX7P4VR\"></script>\n"
+                                + "<script>\n"
+                                + "  window.dataLayer = window.dataLayer || [];\n"
+                                + "  function gtag(){dataLayer.push(arguments);}\n"
+                                + "  gtag('js', new Date());\n"
+                                + "  gtag('config', 'G-E2ZLX7P4VR');\n"
+                                + "</script>\n"
                                 + "<link rel=\"preconnect\" href=\"https://fonts.gstatic.com\">\n"
                                 + "<link href=\"https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap\" rel=\"stylesheet\">\n"
                                 + "<link rel=\"stylesheet\" type=\"text/css\" href=\"https://bmrb.io/stylesheets/bmrb.css\">\n"
@@ -406,6 +414,9 @@ public class Globals {
                                 + "  .nrg-banner .nrg-title { flex: 1 1 auto; }\n"
                                 + "  .nrg-footer { margin-top: 2em; padding-top: 1em; border-top: 1px dashed #99c457;\n"
                                 + "                font-size: 0.9em; color: #555; }\n"
+                                + "  .nrg-footer-cols { display: flex; justify-content: space-between; gap: 2em; flex-wrap: wrap; }\n"
+                                + "  .nrg-footer-cols span { color: #555; line-height: 1.3em; }\n"
+                                + "  .nrg-footer-cols .nrg-legacy { font-size: 0.9em; }\n"
                                 + "</style>\n"
                                 + "</head>\n"
                                 + "<body>\n"
@@ -418,21 +429,32 @@ public class Globals {
 
         // Formatting of all pages derived from this footer
         String html_location = getValueString("servlet_html_dir");
-        String googleAnalytics = "<script type=\"text/javascript\">\n"
-                + "var gaJsHost = ((\"https:\" == document.location.protocol) ? \"https://ssl.\" : \"http://www.\");\n"
-                + "document.write(unescape(\"%3Cscript src='\" + gaJsHost + \"google-analytics.com/ga.js' type='text/javascript'%3E%3C/script%3E\"));\n"
-                + "</script>\n" + "<script type=\"text/javascript\">\n"
-                + "try { var pageTracker = _gat._getTracker(\"UA-10448758-1\");\n" + "pageTracker._trackPageview(); } catch(err) {}\n"
-                + "</script>\n";
-
-        // Should be put just before the ending body tag.
+        // Should be put just before the ending body tag. The funding / contact /
+        // copyright lines mirror the bmrb.io footer (htdocs includes/footer.shtml).
         m.put("html_footer_text", "<div class=\"nrg-footer\">\n"
                 + "<p>Please acknowledge these <a href=\"/" + html_location
                 + "/howto.jsp#References\">references</a> "
                 + "in publications where the data from this site have been utilized.</p>\n"
-                + "<p>Contact our <a href=\"mailto:<!-- INSERT WEBMASTER HERE -->\">support address</a> "
-                + "for help, if required. <!-- INSERT DATE HERE --></p>\n"
-                + "</div>\n" + googleAnalytics + "</body></html>");
+                + "<div class=\"nrg-footer-cols\">\n"
+                + "<div>\n"
+                + "<span>Supported by the National Institute of General Medical Sciences of the <br>"
+                + "National Institutes of Health under Award Number R24GM150793<br></span>\n"
+                + "<span>Contact <a href=\"mailto:<!-- INSERT WEBMASTER HERE -->\"><!-- INSERT WEBMASTER HERE --></a> "
+                + "if you have any questions about this site</span><br>\n"
+                + "<span>Copyright &copy; UConn Health</span><br>\n"
+                + "<span class=\"nrg-legacy\">The legacy version of this database was previously developed "
+                + "and maintained by the University of Wisconsin</span><br>\n"
+                + "<span>BMRB <a href=\"https://www.wwpdb.org/about/privacy\">Privacy Policy</a></span><br>\n"
+                + "<span>Page generated <!-- INSERT DATE HERE --></span>\n"
+                + "</div>\n"
+                + "<div>\n"
+                + "<div><span>Funded by:</span><br>"
+                + "<span><a href=\"https://www.nigms.nih.gov/\" target=\"_blank\">NIGMS</a></span></div>\n"
+                + "<div><span>Hosted by:</span><br>"
+                + "<span><a href=\"https://health.uconn.edu/\" target=\"_blank\">UCHC</a></span></div>\n"
+                + "</div>\n"
+                + "</div>\n"
+                + "</div>\n" + "</body></html>");
     }
 
     /** Call whenever db user name changes */
