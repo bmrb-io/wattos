@@ -45,11 +45,24 @@ services:
       # On OutOfMemoryError: dump to /tmp/wattos-oom.hprof, then exit so
       # `restart: always` recreates the JVM cleanly. Copy the dump out with
       #   docker cp wattos-tomcat:/tmp/wattos-oom.hprof .
+      #
+      # -XX:-UseBASE64Intrinsics disables the hardware-accelerated
+      # x86-64 AVX-512 Base64 decode path, which is the buggy code in
+      # Java4Shell (CVE-2026-114938, disclosed 2026-11-17): on an
+      # AVX-512 VBMI CPU the unpatched intrinsic writes past the output
+      # array when decoding padded Base64. Precautionary — no untrusted
+      # Base64 path into this app was found, but the JVM-level
+      # corruption warrants belt-and-suspenders until the image is
+      # confirmed patched. REMOVE this flag once the Temurin JDK 21
+      # image in use contains the fix (verify with the J4SCheck probe:
+      # `docker exec wattos-tomcat java /tmp/J4SCheck.java` should print
+      # "not reproduced"). Small decode-throughput cost while set.
       JAVA_OPTS: >-
         -Duser.home=/ -Xmx4g
         -XX:+HeapDumpOnOutOfMemoryError
         -XX:HeapDumpPath=/tmp/wattos-oom.hprof
         -XX:+ExitOnOutOfMemoryError
+        -XX:-UseBASE64Intrinsics
     volumes:
       - ${RUNTIME_PROPS:-/projects/BMRB/public/wattos/wattos/wattos.runtime.properties.uchc}:/wattos.runtime.properties
       - ./tomcat/server.xml:/usr/local/tomcat/conf/server.xml:ro
