@@ -1224,11 +1224,13 @@ public class MRGridServlet extends HttpServlet {
             resp.getWriter().println("Give exactly one mrblock_id.");
             return;
         }
+        int requested_id = ((Integer) mrblock_ids.get(0)).intValue();
         DBMRBlock mrb = new DBMRBlock();
-        mrb.mrblock_id = ((Integer) mrblock_ids.get(0)).intValue();
+        mrb.mrblock_id = requested_id;
         if (!sql_epiII.getMRBlock(mrb)) {
+            // getMRBlock clears the block on failure, so report the id asked for.
             resp.setStatus(HttpServletResponse.SC_NOT_FOUND);
-            resp.getWriter().println("No block with mrblock_id " + mrb.mrblock_id + ".");
+            resp.getWriter().println("No block with mrblock_id " + requested_id + ".");
             return;
         }
         if (!mrb.isTextBlock()) {
