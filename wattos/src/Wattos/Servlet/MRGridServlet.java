@@ -392,6 +392,12 @@ public class MRGridServlet extends HttpServlet {
 
         String request_type = (String) options.get("request_type");
 
+        // All NRG data is public, read-only and served without cookies or
+        // authentication, so let any site's pages fetch it from the browser
+        // (e.g. the bmrb.io visualization page reading block_text and
+        // show_csv responses).
+        resp.setHeader("Access-Control-Allow-Origin", "*");
+
         // Response-cache lookup for cacheable GET-style read-only HTML pages.
         // On a hit we write straight to the real response and return; on a
         // miss we wrap the response, run the handler, then both serve and
@@ -443,6 +449,8 @@ public class MRGridServlet extends HttpServlet {
                 return;
             }
             showBlock(resp, options);
+        } else if (request_type.equals("block_text")) {
+            showBlockText(resp, options);
         } else if (request_type.equals("archive")) {
             // Will return a zipped archive file containing a file for
             // each block.
@@ -1194,6 +1202,43 @@ public class MRGridServlet extends HttpServlet {
             showBlockSetTable(out, options);
         }
         return true;
+    }
+
+    /**
+     * Serve the text of exactly one block as plain text: the same content the
+     * block page shows inside its PRE element, without the HTML around it or
+     * the escaping, so programs can parse it directly (the violation and
+     * completeness check blocks are NMR-STAR). Answers 400 without exactly one
+     * mrblock_id, 404 for an unknown block and 415 for a binary block.
+     *
+     * @param resp
+     * @param options
+     * @throws IOException
+     */
+    protected void showBlockText(HttpServletResponse resp, HashMap options) throws java.io.IOException {
+        ArrayList mrblock_ids = (ArrayList) options.get("mrblock_ids");
+        resp.setCharacterEncoding("UTF-8");
+        resp.setContentType("text/plain");
+        if (mrblock_ids == null || mrblock_ids.size() != 1) {
+            resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            resp.getWriter().println("Give exactly one mrblock_id.");
+            return;
+        }
+        DBMRBlock mrb = new DBMRBlock();
+        mrb.mrblock_id = ((Integer) mrblock_ids.get(0)).intValue();
+        if (!sql_epiII.getMRBlock(mrb)) {
+            resp.setStatus(HttpServletResponse.SC_NOT_FOUND);
+            resp.getWriter().println("No block with mrblock_id " + mrb.mrblock_id + ".");
+            return;
+        }
+        if (!mrb.isTextBlock()) {
+            resp.setStatus(HttpServletResponse.SC_UNSUPPORTED_MEDIA_TYPE);
+            resp.getWriter().println("Block " + mrb.mrblock_id + " is binary; download it with request_type=archive.");
+            return;
+        }
+        java.io.PrintWriter out = resp.getWriter();
+        out.print(mrb.toString());
+        out.flush();
     }
 
     /**

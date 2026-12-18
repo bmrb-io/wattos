@@ -186,6 +186,27 @@ RedirectMatch permanent ^/$        /NRG/MRGridServlet
 RedirectMatch permanent ^/NRG(/*)$ /NRG/MRGridServlet
 ```
 
+## Machine-readable access
+
+Besides the HTML pages, the servlet answers programs directly. Every
+response carries `Access-Control-Allow-Origin: *`, so browser pages on other
+sites (such as the visualization page on bmrb.io) can call it.
+
+  * `show_csv=true` on a `grid` or `block_set` request returns the table
+    as CSV (`text/plain`) instead of HTML. A `block_set` CSV row includes
+    the `mrblock_id` of each block.
+  * `request_type=block_text&mrblock_id=<id>` returns the text of one
+    block as plain text: what the block page shows in its `<PRE>`, without
+    the HTML or the escaping. 400 without exactly one id, 404 for an
+    unknown block, 415 for a binary block.
+
+For example, the distance-violation check of PDB 1D3Z:
+
+```
+MRGridServlet?pdb_id=1d3z&request_type=block_set&type=check&subtype=violation&format=distance&block_text_type=4-filtered-FRED&show_csv=true
+MRGridServlet?request_type=block_text&mrblock_id=515997
+```
+
 ## Volumes / bind mounts
 
 DB filesystem (mounted at `/wattos/` in both containers):
